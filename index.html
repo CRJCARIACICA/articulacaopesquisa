@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CRJ na Copa • Pesquisa Interativa</title>
+  <style>
+    :root{
+      --bg:#f6f9f1;
+      --card:#ffffff;
+      --ink:#122016;
+      --muted:#5f6f64;
+      --line:#dce8cf;
+      --green:#149447;
+      --green-2:#0b6b36;
+      --yellow:#ffd83d;
+      --blue:#123f9f;
+      --blue-2:#0f2f79;
+      --danger:#e23b3b;
+      --shadow:0 18px 44px rgba(21,65,35,.12);
+      --radius:24px;
+      --field:#f3f7ed;
+      --chip:#e8f4db;
+      --chip-ink:#164b2b;
+      --glass:rgba(255,255,255,.82);
+      --grad:linear-gradient(135deg,#129447 0%,#ffda37 48%,#1447a5 100%);
+    }
+    html[data-theme="dark"]{
+      --bg:#07140d;
+      --card:#111e17;
+      --ink:#f0fff5;
+      --muted:#aec0b4;
+      --line:#264333;
+      --green:#20c463;
+      --green-2:#13a655;
+      --yellow:#ffe264;
+      --blue:#6692ff;
+      --blue-2:#8aaaff;
+      --danger:#ff6b6b;
+      --shadow:0 18px 44px rgba(0,0,0,.28);
+      --field:#0b1a12;
+      --chip:#173b25;
+      --chip-ink:#dffff0;
+      --glass:rgba(17,30,23,.78);
+      --grad:linear-gradient(135deg,#13a655 0%,#ffe264 48%,#4f78ff 100%);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255,216,61,.25), transparent 32rem),
+        radial-gradient(circle at 90% 0%, rgba(18,63,159,.18), transparent 25rem),
+        var(--bg);
+      color:var(--ink);
+      overflow-x:hidden;
+    }
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .app{
+      width:min(1040px,100%);
+      margin:0 auto;
+      padding:18px 14px 108px;
+    }
+    .hero{
+      position:relative;
+      overflow:hidden;
+      border-radius:30px;
+      min-height:220px;
+      background:var(--grad);
+      box-shadow:var(--shadow);
+      color:white;
+      padding:20px;
+      isolation:isolate;
+    }
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:-40px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255,255,255,.28) 0 0.45rem, transparent .47rem),
+        radial-gradient(circle at 70% 34%, rgba(255,255,255,.23) 0 0.35rem, transparent .37rem),
+        repeating-linear-gradient(130deg, rgba(255,255,255,.12) 0 2px, transparent 2px 18px);
+      transform:rotate(-5deg);
+      z-index:-2;
+    }
+    .hero::after{
+      content:"";
+      position:absolute;
+      inset:auto -18px -90px -18px;
+      height:150px;
+      background:rgba(255,255,255,.22);
+      border-radius:50% 50% 0 0;
+      z-index:-1;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:20px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+    .shield{
+      width:58px;
+      height:66px;
+      flex:0 0 auto;
+      border:3px solid white;
+      border-radius:18px 18px 24px 24px;
+      position:relative;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(155deg,#159447,#ffd83d 52%,#1447a5);
+      box-shadow:0 12px 24px rgba(0,0,0,.15);
+    }
+    .shield::before{
+      content:"★ ★ ★";
+      font-size:8px;
+      letter-spacing:1px;
+      position:absolute;
+      top:7px;
+      color:white;
+    }
+    .shield b{
+      font-size:13px;
+      line-height:1;
+      letter-spacing:.5px;
+      text-align:center;
+      text-shadow:0 2px 2px rgba(0,0,0,.15);
+      margin-top:8px;
+    }
+    .brand h1{
+      margin:0;
+      font-size:clamp(1.45rem,7vw,2.5rem);
+      line-height:1;
+      letter-spacing:-1px;
+    }
+    .brand p{
+      margin:5px 0 0;
+      color:rgba(255,255,255,.88);
+      font-weight:700;
+      font-size:.9rem;
+    }
+    .toggle{
+      border:0;
+      padding:10px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.22);
+      color:white;
+      backdrop-filter:blur(8px);
+      font-weight:800;
+      white-space:nowrap;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:14px;
+    }
+    .hero-copy h2{
+      margin:0 0 8px;
+      font-size:clamp(1.45rem,6.2vw,2.4rem);
+      line-height:1.02;
+      letter-spacing:-.8px;
+    }
+    .hero-copy p{
+      margin:0;
+      max-width:58ch;
+      color:rgba(255,255,255,.92);
+      font-weight:650;
+      line-height:1.35;
+    }
+    .score-card{
+      background:rgba(255,255,255,.2);
+      border:1px solid rgba(255,255,255,.34);
+      border-radius:22px;
+      padding:14px;
+      backdrop-filter:blur(10px);
+    }
+    .score-card small{
+      text-transform:uppercase;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:rgba(255,255,255,.78);
+    }
+    .score-card strong{
+      display:block;
+      font-size:1.35rem;
+      margin-top:4px;
+    }
+    .characters{
+      position:absolute;
+      right:12px;
+      bottom:8px;
+      display:flex;
+      gap:6px;
+      transform:translateY(8px);
+      pointer-events:none;
+      opacity:.95;
+    }
+    .char{
+      width:58px;
+      height:78px;
+      border-radius:28px 28px 18px 18px;
+      background:rgba(255,255,255,.8);
+      box-shadow:0 10px 20px rgba(0,0,0,.12);
+      display:grid;
+      place-items:center;
+      font-size:31px;
+      animation:float 3.2s ease-in-out infinite;
+    }
+    .char:nth-child(2){animation-delay:.5s}
+    .char:nth-child(3){animation-delay:1s}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+    .tabs{
+      display:flex;
+      gap:8px;
+      padding:10px 0 4px;
+      position:sticky;
+      top:0;
+      z-index:50;
+      background:linear-gradient(to bottom,var(--bg) 70%,transparent);
+      overflow:auto;
+      -webkit-overflow-scrolling:touch;
+    }
+    .tab{
+      border:1px solid var(--line);
+      background:var(--glass);
+      color:var(--ink);
+      padding:10px 12px;
+      border-radius:999px;
+      font-weight:900;
+      white-space:nowrap;
+      box-shadow:0 8px 18px rgba(0,0,0,.04);
+    }
+    .tab.active{
+      background:var(--ink);
+      color:var(--bg);
+      border-color:transparent;
+    }
+    .screen{display:none; animation:rise .24s ease both}
+    .screen.active{display:block}
+    @keyframes rise{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:translateY(0)}}
+    .grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:14px;
+      margin-top:12px;
+    }
+    @media(min-width:820px){
+      .hero-grid{grid-template-columns:1.2fr .8fr; align-items:end}
+      .grid.two{grid-template-columns:1.1fr .9fr}
+      .grid.three{grid-template-columns:repeat(3,1fr)}
+      .characters{right:22px}
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:var(--shadow);
+    }
+    .card h3{
+      margin:0 0 8px;
+      font-size:1.08rem;
+      letter-spacing:-.25px;
+    }
+    .card p,.hint{
+      color:var(--muted);
+      line-height:1.42;
+    }
+    .hint{font-size:.9rem}
+    .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .between{display:flex; justify-content:space-between; gap:12px; align-items:center}
+    label{
+      display:block;
+      font-weight:900;
+      margin:12px 0 6px;
+      font-size:.9rem;
+    }
+    input,textarea,select{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:17px;
+      background:var(--field);
+      color:var(--ink);
+      padding:12px 13px;
+      outline:none;
+    }
+    textarea{min-height:88px; resize:vertical}
+    input:focus,textarea:focus,select:focus{
+      border-color:var(--green);
+      box-shadow:0 0 0 4px rgba(32,196,99,.12);
+    }
+    .btn{
+      border:0;
+      border-radius:17px;
+      padding:12px 14px;
+      font-weight:950;
+      color:white;
+      background:linear-gradient(135deg,var(--green),var(--blue));
+      box-shadow:0 10px 20px rgba(20,148,71,.18);
+    }
+    .btn.alt{background:var(--ink); color:var(--bg); box-shadow:none}
+    .btn.ghost{
+      background:transparent;
+      color:var(--ink);
+      border:1px solid var(--line);
+      box-shadow:none;
+    }
+    .btn.danger{background:var(--danger)}
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      background:var(--chip);
+      color:var(--chip-ink);
+      padding:8px 10px;
+      border-radius:999px;
+      font-weight:900;
+      font-size:.82rem;
+      margin:4px 4px 0 0;
+    }
+    .option-list{
+      display:grid;
+      gap:8px;
+      margin:10px 0;
+    }
+    .option{
+      position:relative;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:12px;
+      background:var(--field);
+    }
+    .option input{width:auto; accent-color:var(--green)}
+    .option span{font-weight:850}
+    .progress{
+      height:12px;
+      background:var(--field);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      margin:7px 0 5px;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--green),var(--yellow),var(--blue));
+      border-radius:999px;
+      transition:.28s width ease;
+    }
+    .result-row{
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:12px;
+      background:var(--field);
+      margin:8px 0;
+    }
+    .result-row .between strong{max-width:70%}
+    .mini{
+      font-size:.78rem;
+      color:var(--muted);
+      font-weight:800;
+    }
+    .question-card,.game-card{
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:14px;
+      background:linear-gradient(180deg,var(--card),var(--field));
+      margin:10px 0;
+    }
+    .question-card h4,.game-card h4{margin:0 0 6px; font-size:1rem}
+    .question-card .actions,.game-card .actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .live-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      border-radius:999px;
+      padding:8px 10px;
+      color:white;
+      background:linear-gradient(135deg,#ff3d4f,#ffb000);
+      font-weight:950;
+      font-size:.78rem;
+    }
+    .pulse{
+      width:8px;height:8px;border-radius:50%;background:white;
+      box-shadow:0 0 0 0 rgba(255,255,255,.7);
+      animation:pulse 1.35s infinite;
+    }
+    @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+    .empty{
+      padding:22px;
+      text-align:center;
+      color:var(--muted);
+      border:1px dashed var(--line);
+      border-radius:20px;
+      background:var(--field);
+    }
+    .bottom-nav{
+      position:fixed;
+      left:50%;
+      bottom:12px;
+      transform:translateX(-50%);
+      width:min(620px,calc(100% - 20px));
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:6px;
+      background:var(--glass);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:8px;
+      box-shadow:0 16px 38px rgba(0,0,0,.16);
+      backdrop-filter:blur(16px);
+      z-index:80;
+    }
+    .navbtn{
+      border:0;
+      border-radius:17px;
+      padding:9px 4px;
+      background:transparent;
+      color:var(--muted);
+      font-size:.72rem;
+      font-weight:950;
+      display:grid;
+      place-items:center;
+      gap:2px;
+    }
+    .navbtn span{font-size:1.2rem}
+    .navbtn.active{background:var(--ink); color:var(--bg)}
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:92px;
+      transform:translateX(-50%) translateY(12px);
+      background:var(--ink);
+      color:var(--bg);
+      padding:12px 14px;
+      border-radius:999px;
+      font-weight:900;
+      opacity:0;
+      pointer-events:none;
+      transition:.25s;
+      z-index:100;
+      max-width:calc(100% - 28px);
+      text-align:center;
+    }
+    .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+    .copybox{
+      white-space:pre-wrap;
+      background:var(--field);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:12px;
+      color:var(--ink);
+      max-height:260px;
+      overflow:auto;
+      font-size:.9rem;
+    }
+    .avatar{
+      width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+      background:var(--chip);
+      font-size:1.35rem;
+      flex:0 0 auto;
+    }
+    .notice{
+      border-left:5px solid var(--yellow);
+      background:var(--field);
+      border-radius:18px;
+      padding:12px;
+      color:var(--muted);
+      font-weight:750;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <div class="topbar">
+        <div class="brand">
+          <div class="shield"><b>CRJ<br>BRASIL</b></div>
+          <div>
+            <h1>CRJ na Copa</h1>
+            <p>Pesquisa viva • torcida • disponibilidade</p>
+          </div>
+        </div>
+        <button class="toggle" id="themeBtn" type="button">🌙 Escuro</button>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h2>A galera responde, o app aprende as opções.</h2>
+          <p>Cadastre perguntas, deixe a juventude responder e veja as opções novas virarem respostas nativas para os próximos participantes.</p>
+        </div>
+        <div class="score-card">
+          <small>Próximo foco</small>
+          <strong id="nextGameHero">Carregando jogo...</strong>
+          <p id="nextGameMeta" style="margin:.35rem 0 0;color:rgba(255,255,255,.86);font-weight:800"></p>
+        </div>
+      </div>
+      <div class="characters">
+        <div class="char">🧑🏾‍🎤</div>
+        <div class="char">⚽</div>
+        <div class="char">🎺</div>
+      </div>
+    </section>
+
+    <div class="tabs" aria-label="Abas do app">
+      <button class="tab active" data-screen="responder">Responder</button>
+      <button class="tab" data-screen="resultados">Resultados</button>
+      <button class="tab" data-screen="perguntas">Perguntas</button>
+      <button class="tab" data-screen="agenda">Agenda</button>
+      <button class="tab" data-screen="explicacao">Explicação</button>
+    </div>
+
+    <main>
+      <section class="screen active" id="responder">
+        <div class="grid two">
+          <div class="card">
+            <div class="between">
+              <h3>Pesquisa da torcida</h3>
+              <span class="live-badge"><i class="pulse"></i> Ao vivo</span>
+            </div>
+            <p class="hint">Escolha uma opção ou escreva uma nova. Quando uma nova resposta aparece, ela entra automaticamente como opção para todos.</p>
+            <form id="surveyForm"></form>
+          </div>
+          <div class="card">
+            <h3>Quem está respondendo?</h3>
+            <label for="personName">Nome ou apelido</label>
+            <input id="personName" placeholder="Ex.: João, Ana, Turma da Capoeira" autocomplete="off">
+            <label for="personAge">Idade ou grupo</label>
+            <input id="personAge" placeholder="Ex.: 17 anos, oficineiro, visitante" autocomplete="off">
+            <div class="notice" style="margin-top:14px">
+              Use esse app no telão, tablet ou celular na entrada do CRJ. Os dados ficam salvos no aparelho.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="resultados">
+        <div class="grid two">
+          <div class="card">
+            <div class="between">
+              <h3>Resultados em tempo real</h3>
+              <button class="btn ghost" id="refreshResults" type="button">Atualizar</button>
+            </div>
+            <div id="resultsBox"></div>
+          </div>
+          <div class="card">
+            <h3>Resumo rápido</h3>
+            <div id="summaryBox"></div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="copySummary" type="button">Copiar resumo</button>
+              <button class="btn ghost" id="clearAnswers" type="button">Limpar respostas</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="perguntas">
+        <div class="grid two">
+          <div class="card">
+            <h3>Cadastrar pergunta</h3>
+            <label for="qTitle">Pergunta</label>
+            <input id="qTitle" placeholder="Ex.: O que não pode faltar no dia do jogo?">
+            <label for="qType">Tipo</label>
+            <select id="qType">
+              <option value="single">Escolha única</option>
+              <option value="multi">Múltipla escolha</option>
+              <option value="text">Resposta aberta com sugestões</option>
+            </select>
+            <label for="qOptions">Opções iniciais</label>
+            <textarea id="qOptions" placeholder="Uma opção por linha. Ex.:
+Pipoca
+Bandeirinhas
+Bolão do placar"></textarea>
+            <label for="qHelp">Explicação pedagógica</label>
+            <textarea id="qHelp" placeholder="Explique por que essa pergunta ajuda na organização do CRJ."></textarea>
+            <button class="btn" id="addQuestion" type="button" style="margin-top:12px;width:100%">Adicionar pergunta</button>
+          </div>
+          <div class="card">
+            <div class="between">
+              <h3>Perguntas ativas</h3>
+              <button class="btn ghost" id="resetQuestions" type="button">Restaurar padrão</button>
+            </div>
+            <div id="questionList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="agenda">
+        <div class="grid two">
+          <div class="card">
+            <h3>Calendário dos jogos</h3>
+            <div id="gameList"></div>
+          </div>
+          <div class="card">
+            <h3>Adicionar jogo e disponibilidade</h3>
+            <label for="gameTitle">Jogo / atividade</label>
+            <input id="gameTitle" placeholder="Ex.: Brasil x 2º F">
+            <label for="gameDate">Data</label>
+            <input id="gameDate" type="date">
+            <label for="gameTime">Horário</label>
+            <input id="gameTime" type="time">
+            <label for="gamePlace">Local no CRJ</label>
+            <input id="gamePlace" placeholder="Ex.: Sala multiuso, pátio, telão">
+            <label for="gameNeed">O que precisa organizar?</label>
+            <textarea id="gameNeed" placeholder="Ex.: telão, som, urna do bolão, fichas, decoração"></textarea>
+            <button class="btn" id="addGame" type="button" style="width:100%;margin-top:12px">Adicionar jogo</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="explicacao">
+        <div class="grid two">
+          <div class="card">
+            <h3>Explicação para equipe</h3>
+            <p class="hint">O app mede interesse, presença e preferências da juventude durante a Copa. Ele também transforma respostas novas em opções fixas, então a pesquisa vai ficando mais próxima da linguagem real da galera.</p>
+            <div id="explainBox"></div>
+          </div>
+          <div class="card">
+            <h3>Exportar / importar base</h3>
+            <p class="hint">Para usar em 3 celulares ou computadores, exporte a base em JSON e importe no outro aparelho.</p>
+            <div class="row">
+              <button class="btn" id="exportData" type="button">Exportar JSON</button>
+              <button class="btn ghost" id="importDataBtn" type="button">Importar JSON</button>
+              <input id="importFile" type="file" accept="application/json" hidden>
+            </div>
+            <label for="exportBox">Base atual</label>
+            <div class="copybox" id="exportBox">Clique em exportar.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navegação inferior">
+    <button class="navbtn active" data-screen="responder"><span>📝</span>Responder</button>
+    <button class="navbtn" data-screen="resultados"><span>📊</span>Dados</button>
+    <button class="navbtn" data-screen="perguntas"><span>⚙️</span>Perguntas</button>
+    <button class="navbtn" data-screen="agenda"><span>📅</span>Agenda</button>
+    <button class="navbtn" data-screen="explicacao"><span>💡</span>Explicar</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEY = "crj_copa_pesquisa_v1";
+
+    const defaultData = {
+      theme:"light",
+      questions:[
+        {
+          id:uid(),
+          title:"Qual jogo você quer assistir no CRJ?",
+          type:"single",
+          options:["Brasil x Marrocos","Brasil x Haiti","Escócia x Brasil","Brasil no mata-mata"],
+          help:"Ajuda a definir os dias com maior potencial de público e mobilização."
+        },
+        {
+          id:uid(),
+          title:"Qual horário você consegue chegar?",
+          type:"single",
+          options:["1 hora antes do jogo","30 minutos antes","Só na hora do jogo","Depois da aula/oficina"],
+          help:"Ajuda a organizar abertura, recepção, som, telão e atividades de aquecimento."
+        },
+        {
+          id:uid(),
+          title:"O que não pode faltar na torcida do CRJ?",
+          type:"multi",
+          options:["Bolão do placar","Bombons como prêmio","Bandeirinhas","Pintura de rosto","Música antes do jogo","Totem de jogador"],
+          help:"Mostra quais elementos geram mais pertencimento e participação."
+        },
+        {
+          id:uid(),
+          title:"Como você pode ajudar no dia do jogo?",
+          type:"multi",
+          options:["Recepção","Organizar cadeiras","Ajudar no bolão","Fazer stories","Decoração","Torcida e animação"],
+          help:"Mapeia jovens e equipe disponíveis para dividir tarefas."
+        },
+        {
+          id:uid(),
+          title:"Qual frase combina com a torcida do CRJ?",
+          type:"text",
+          options:["A juventude está com a seleção!","No CRJ a torcida é de respeito","Vem torcer com a gente"],
+          help:"Coleta frases reais para cartazes, cards e chamadas no Instagram."
+        }
+      ],
+      answers:[],
+      games:[
+        {
+          id:uid(),
+          title:"Brasil 1 x 1 Marrocos",
+          date:"2026-06-13",
+          time:"19:00",
+          place:"CRJ • telão / sala multiuso",
+          need:"Decoração verde e amarela, recepção, bolão do placar e fichas.",
+          available:["Equipe de comunicação","Articuladores","Voluntários da recepção"]
+        },
+        {
+          id:uid(),
+          title:"Brasil 3 x 0 Haiti",
+          date:"2026-06-19",
+          time:"21:30",
+          place:"CRJ • ponto de encontro",
+          need:"Som, telão, registro de fotos e stories.",
+          available:["Comunicação","Apoio de organização"]
+        },
+        {
+          id:uid(),
+          title:"Escócia 0 x 3 Brasil",
+          date:"2026-06-24",
+          time:"19:00",
+          place:"CRJ • torcida coletiva",
+          need:"Bandeiras, pintura de rosto, urna do bolão, premiação em bombons.",
+          available:["Equipe CRJ","Jovens voluntários"]
+        },
+        {
+          id:uid(),
+          title:"Brasil x 2º colocado do Grupo F",
+          date:"2026-06-29",
+          time:"14:00",
+          place:"CRJ • organizar transmissão",
+          need:"Confirmar sala, telão, caixa de som, lista de presença e responsáveis.",
+          available:["A definir"]
+        }
+      ]
+    };
+
+    let data = load();
+
+    function uid(){
+      return "id_" + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4);
+    }
+
+    function load(){
+      try{
+        const saved = localStorage.getItem(KEY);
+        if(!saved){
+          localStorage.setItem(KEY, JSON.stringify(defaultData));
+          return structuredClone(defaultData);
+        }
+        const parsed = JSON.parse(saved);
+        return {
+          ...structuredClone(defaultData),
+          ...parsed,
+          questions: parsed.questions || defaultData.questions,
+          answers: parsed.answers || [],
+          games: parsed.games || defaultData.games
+        };
+      }catch(e){
+        return structuredClone(defaultData);
+      }
+    }
+
+    function save(){
+      localStorage.setItem(KEY, JSON.stringify(data));
+      renderAll();
+    }
+
+    function toast(msg){
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(()=>t.classList.remove("show"), 1800);
+    }
+
+    function escapeHtml(str){
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    function setScreen(id){
+      document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", s.id===id));
+      document.querySelectorAll("[data-screen]").forEach(b=>b.classList.toggle("active", b.dataset.screen===id));
+      window.scrollTo({top:0, behavior:"smooth"});
+      if(id === "resultados") renderResults();
+    }
+
+    document.querySelectorAll("[data-screen]").forEach(btn=>{
+      btn.addEventListener("click",()=>setScreen(btn.dataset.screen));
+    });
+
+    document.getElementById("themeBtn").addEventListener("click",()=>{
+      data.theme = data.theme === "dark" ? "light" : "dark";
+      save();
+      toast(data.theme === "dark" ? "Modo escuro ativado" : "Modo claro ativado");
+    });
+
+    function applyTheme(){
+      document.documentElement.dataset.theme = data.theme || "light";
+      document.getElementById("themeBtn").textContent = data.theme === "dark" ? "☀️ Claro" : "🌙 Escuro";
+    }
+
+    function renderSurvey(){
+      const form = document.getElementById("surveyForm");
+      if(!data.questions.length){
+        form.innerHTML = `<div class="empty">Nenhuma pergunta cadastrada ainda.</div>`;
+        return;
+      }
+
+      form.innerHTML = data.questions.map((q,idx)=>{
+        const listId = `list_${q.id}`;
+        const options = (q.options || []).map(opt=>`<option value="${escapeHtml(opt)}"></option>`).join("");
+        if(q.type === "text"){
+          return `
+            <div class="question-card">
+              <h4>${idx+1}. ${escapeHtml(q.title)}</h4>
+              <p class="mini">${escapeHtml(q.help || "Resposta aberta com sugestões.")}</p>
+              <input name="${q.id}" data-type="text" list="${listId}" placeholder="Digite ou escolha uma sugestão">
+              <datalist id="${listId}">${options}</datalist>
+              <div>${(q.options||[]).slice(0,8).map(o=>`<span class="pill">${escapeHtml(o)}</span>`).join("")}</div>
+            </div>`;
+        }
+
+        const inputs = (q.options || []).map((opt,i)=>`
+          <label class="option">
+            <input type="${q.type === "multi" ? "checkbox" : "radio"}" name="${q.id}" value="${escapeHtml(opt)}">
+            <span>${escapeHtml(opt)}</span>
+          </label>`).join("");
+
+        return `
+          <div class="question-card">
+            <h4>${idx+1}. ${escapeHtml(q.title)}</h4>
+            <p class="mini">${q.type === "multi" ? "Pode marcar mais de uma." : "Marque uma opção."}</p>
+            <div class="option-list">${inputs}</div>
+            <label for="custom_${q.id}">Outra opção</label>
+            <input id="custom_${q.id}" data-custom="${q.id}" list="${listId}" placeholder="Escreva uma nova opção">
+            <datalist id="${listId}">${options}</datalist>
+            <div>${(q.options||[]).slice(0,8).map(o=>`<span class="pill">${escapeHtml(o)}</span>`).join("")}</div>
+          </div>`;
+      }).join("") + `<button class="btn" type="submit" style="width:100%;margin-top:12px">Enviar respostas</button>`;
+    }
+
+    document.getElementById("surveyForm").addEventListener("submit",(ev)=>{
+      ev.preventDefault();
+      const respondent = {
+        name: document.getElementById("personName").value.trim() || "Participante",
+        age: document.getElementById("personAge").value.trim(),
+        at: new Date().toISOString()
+      };
+
+      const responses = [];
+      data.questions.forEach(q=>{
+        let values = [];
+        if(q.type === "text"){
+          const input = document.querySelector(`[name="${q.id}"]`);
+          if(input && input.value.trim()) values.push(input.value.trim());
+        }else{
+          document.querySelectorAll(`[name="${q.id}"]:checked`).forEach(el=>values.push(el.value));
+          const custom = document.querySelector(`[data-custom="${q.id}"]`);
+          if(custom && custom.value.trim()) values.push(custom.value.trim());
+        }
+
+        values = [...new Set(values.map(cleanOption).filter(Boolean))];
+
+        values.forEach(v=>{
+          if(!q.options.map(o=>o.toLowerCase()).includes(v.toLowerCase())){
+            q.options.push(v);
+          }
+        });
+
+        if(values.length){
+          responses.push({questionId:q.id, question:q.title, values});
+        }
+      });
+
+      if(!responses.length){
+        toast("Responda pelo menos uma pergunta.");
+        return;
+      }
+
+      data.answers.push({id:uid(), respondent, responses});
+      save();
+      ev.target.reset();
+      toast("Resposta registrada e opções atualizadas!");
+      setScreen("resultados");
+    });
+
+    function cleanOption(txt){
+      return String(txt || "").trim().replace(/\s+/g," ").slice(0,80);
+    }
+
+    function countsForQuestion(q){
+      const counts = {};
+      (q.options || []).forEach(o=>counts[o]=0);
+      data.answers.forEach(a=>{
+        (a.responses || []).filter(r=>r.questionId === q.id).forEach(r=>{
+          (r.values || []).forEach(v=>{
+            counts[v] = (counts[v] || 0) + 1;
+          });
+        });
+      });
+      return counts;
+    }
+
+    function renderResults(){
+      const box = document.getElementById("resultsBox");
+      if(!data.answers.length){
+        box.innerHTML = `<div class="empty">Ainda não há respostas. Abra a aba Responder e comece a pesquisa.</div>`;
+      }else{
+        box.innerHTML = data.questions.map(q=>{
+          const counts = countsForQuestion(q);
+          const total = Object.values(counts).reduce((a,b)=>a+b,0) || 1;
+          const sorted = Object.entries(counts).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+          return `
+            <div class="question-card">
+              <h4>${escapeHtml(q.title)}</h4>
+              ${sorted.length ? sorted.map(([label,count])=>{
+                const pct = Math.round((count/total)*100);
+                return `
+                  <div class="result-row">
+                    <div class="between"><strong>${escapeHtml(label)}</strong><span>${count} voto(s)</span></div>
+                    <div class="progress"><div class="bar" style="width:${pct}%"></div></div>
+                    <div class="mini">${pct}% das marcações nesta pergunta</div>
+                  </div>`;
+              }).join("") : `<div class="empty">Sem respostas nessa pergunta.</div>`}
+            </div>`;
+        }).join("");
+      }
+
+      const totalPeople = data.answers.length;
+      const latest = data.answers.slice(-5).reverse();
+      const top = getTopInsights();
+      document.getElementById("summaryBox").innerHTML = `
+        <div class="result-row"><strong>${totalPeople}</strong><br><span class="mini">participante(s) registrado(s)</span></div>
+        <div class="result-row"><strong>${data.questions.length}</strong><br><span class="mini">pergunta(s) ativa(s)</span></div>
+        <div class="result-row"><strong>${top || "Ainda sem tendência definida."}</strong><br><span class="mini">principal leitura do momento</span></div>
+        <h3 style="margin-top:14px">Últimas respostas</h3>
+        ${latest.length ? latest.map(a=>`
+          <div class="question-card">
+            <div class="row"><div class="avatar">👤</div><div><strong>${escapeHtml(a.respondent.name)}</strong><div class="mini">${new Date(a.respondent.at).toLocaleString("pt-BR")}</div></div></div>
+            <div style="margin-top:8px">${a.responses.map(r=>`<span class="pill">${escapeHtml(r.values.join(", "))}</span>`).join("")}</div>
+          </div>`).join("") : `<div class="empty">Sem registros recentes.</div>`}
+      `;
+    }
+
+    function getTopInsights(){
+      let best = null;
+      data.questions.forEach(q=>{
+        const counts = countsForQuestion(q);
+        Object.entries(counts).forEach(([label,count])=>{
+          if(count > 0 && (!best || count > best.count)){
+            best = {q:q.title,label,count};
+          }
+        });
+      });
+      return best ? `"${best.label}" lidera em "${best.q}" com ${best.count} voto(s).` : "";
+    }
+
+    document.getElementById("refreshResults").addEventListener("click",()=>{renderResults();toast("Resultados atualizados.");});
+    document.getElementById("copySummary").addEventListener("click",async()=>{
+      const lines = buildSummaryText();
+      try{
+        await navigator.clipboard.writeText(lines);
+        toast("Resumo copiado.");
+      }catch(e){
+        document.getElementById("exportBox").textContent = lines;
+        toast("Resumo gerado no campo de texto.");
+      }
+    });
+
+    document.getElementById("clearAnswers").addEventListener("click",()=>{
+      if(confirm("Tem certeza que deseja apagar todas as respostas? As perguntas e opções continuam.")){
+        data.answers = [];
+        save();
+        toast("Respostas limpas.");
+      }
+    });
+
+    function buildSummaryText(){
+      let out = `Resumo da Pesquisa CRJ na Copa\nParticipantes: ${data.answers.length}\n\n`;
+      data.questions.forEach(q=>{
+        out += `${q.title}\n`;
+        const counts = countsForQuestion(q);
+        Object.entries(counts).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]).forEach(([label,count])=>{
+          out += `- ${label}: ${count}\n`;
+        });
+        out += `\n`;
+      });
+      out += `Leitura: ${getTopInsights() || "Ainda sem tendência definida."}`;
+      return out;
+    }
+
+    document.getElementById("addQuestion").addEventListener("click",()=>{
+      const title = document.getElementById("qTitle").value.trim();
+      const type = document.getElementById("qType").value;
+      const opts = document.getElementById("qOptions").value.split("\n").map(cleanOption).filter(Boolean);
+      const help = document.getElementById("qHelp").value.trim();
+      if(!title){
+        toast("Digite a pergunta.");
+        return;
+      }
+      data.questions.push({id:uid(), title, type, options:[...new Set(opts)], help});
+      ["qTitle","qOptions","qHelp"].forEach(id=>document.getElementById(id).value="");
+      save();
+      toast("Pergunta adicionada.");
+    });
+
+    document.getElementById("resetQuestions").addEventListener("click",()=>{
+      if(confirm("Restaurar perguntas padrão da Copa? Isso não apaga respostas já enviadas, mas pode dificultar leitura de respostas antigas.")){
+        data.questions = structuredClone(defaultData.questions);
+        data.answers = [];
+        save();
+        toast("Perguntas padrão restauradas.");
+      }
+    });
+
+    function renderQuestions(){
+      const box = document.getElementById("questionList");
+      if(!data.questions.length){
+        box.innerHTML = `<div class="empty">Sem perguntas.</div>`;
+        return;
+      }
+      box.innerHTML = data.questions.map((q,idx)=>`
+        <div class="question-card">
+          <h4>${idx+1}. ${escapeHtml(q.title)}</h4>
+          <p class="mini">${q.type === "single" ? "Escolha única" : q.type === "multi" ? "Múltipla escolha" : "Resposta aberta"} • ${q.options.length} opção(ões)</p>
+          <div>${q.options.map(o=>`<span class="pill">${escapeHtml(o)}</span>`).join("")}</div>
+          <div class="actions">
+            <button class="btn ghost" type="button" onclick="editQuestion('${q.id}')">Editar</button>
+            <button class="btn danger" type="button" onclick="deleteQuestion('${q.id}')">Remover</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.editQuestion = function(id){
+      const q = data.questions.find(x=>x.id===id);
+      if(!q) return;
+      const newTitle = prompt("Editar pergunta:", q.title);
+      if(newTitle === null) return;
+      const newOptions = prompt("Opções separadas por vírgula:", (q.options||[]).join(", "));
+      q.title = newTitle.trim() || q.title;
+      q.options = [...new Set(String(newOptions || "").split(",").map(cleanOption).filter(Boolean))];
+      save();
+      toast("Pergunta editada.");
+    }
+
+    window.deleteQuestion = function(id){
+      if(confirm("Remover essa pergunta?")){
+        data.questions = data.questions.filter(q=>q.id!==id);
+        save();
+        toast("Pergunta removida.");
+      }
+    }
+
+    function renderGames(){
+      const list = document.getElementById("gameList");
+      const sorted = [...data.games].sort((a,b)=>`${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
+      if(!sorted.length){
+        list.innerHTML = `<div class="empty">Nenhum jogo cadastrado.</div>`;
+        return;
+      }
+      list.innerHTML = sorted.map(g=>{
+        const avail = (g.available || []).map(a=>`<span class="pill">${escapeHtml(a)}</span>`).join("");
+        return `
+          <div class="game-card">
+            <div class="between">
+              <h4>⚽ ${escapeHtml(g.title)}</h4>
+              <span class="pill">${formatDate(g.date)} • ${escapeHtml(g.time)}</span>
+            </div>
+            <p class="mini">📍 ${escapeHtml(g.place || "Local a definir")}</p>
+            <p>${escapeHtml(g.need || "")}</p>
+            <label>Quem estará disponível</label>
+            <div>${avail || `<span class="mini">Ninguém cadastrado ainda.</span>`}</div>
+            <div class="actions">
+              <button class="btn" type="button" onclick="addAvailable('${g.id}')">Adicionar pessoa</button>
+              <button class="btn ghost" type="button" onclick="editGame('${g.id}')">Editar</button>
+              <button class="btn danger" type="button" onclick="deleteGame('${g.id}')">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      renderHeroGame();
+    }
+
+    function renderHeroGame(){
+      const now = new Date();
+      const upcoming = [...data.games]
+        .map(g=>({...g, dt:new Date(`${g.date}T${g.time || "00:00"}`)}))
+        .filter(g=>!isNaN(g.dt) && g.dt >= now)
+        .sort((a,b)=>a.dt-b.dt)[0] || data.games[data.games.length-1];
+
+      if(upcoming){
+        document.getElementById("nextGameHero").textContent = upcoming.title;
+        document.getElementById("nextGameMeta").textContent = `${formatDate(upcoming.date)} às ${upcoming.time} • ${upcoming.place || "CRJ"}`;
+      }
+    }
+
+    document.getElementById("addGame").addEventListener("click",()=>{
+      const title = document.getElementById("gameTitle").value.trim();
+      const date = document.getElementById("gameDate").value;
+      const time = document.getElementById("gameTime").value;
+      if(!title || !date || !time){
+        toast("Preencha jogo, data e horário.");
+        return;
+      }
+      data.games.push({
+        id:uid(),
+        title,
+        date,
+        time,
+        place:document.getElementById("gamePlace").value.trim(),
+        need:document.getElementById("gameNeed").value.trim(),
+        available:[]
+      });
+      ["gameTitle","gameDate","gameTime","gamePlace","gameNeed"].forEach(id=>document.getElementById(id).value="");
+      save();
+      toast("Jogo adicionado.");
+    });
+
+    window.addAvailable = function(id){
+      const g = data.games.find(x=>x.id===id);
+      if(!g) return;
+      const name = prompt("Quem estará disponível? Pode colocar nome, oficina ou função:");
+      const clean = cleanOption(name);
+      if(clean){
+        g.available = g.available || [];
+        if(!g.available.map(a=>a.toLowerCase()).includes(clean.toLowerCase())) g.available.push(clean);
+        save();
+        toast("Disponibilidade registrada.");
+      }
+    }
+
+    window.editGame = function(id){
+      const g = data.games.find(x=>x.id===id);
+      if(!g) return;
+      const title = prompt("Jogo / atividade:", g.title);
+      if(title === null) return;
+      const need = prompt("O que precisa organizar?", g.need || "");
+      g.title = title.trim() || g.title;
+      g.need = need ?? g.need;
+      save();
+      toast("Jogo editado.");
+    }
+
+    window.deleteGame = function(id){
+      if(confirm("Excluir esse jogo da agenda?")){
+        data.games = data.games.filter(g=>g.id!==id);
+        save();
+        toast("Jogo excluído.");
+      }
+    }
+
+    function formatDate(date){
+      if(!date) return "Data a definir";
+      const [y,m,d] = date.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function renderExplain(){
+      const explain = document.getElementById("explainBox");
+      const insights = data.questions.map(q=>{
+        const counts = countsForQuestion(q);
+        const sorted = Object.entries(counts).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]);
+        const top = sorted[0];
+        return `
+          <div class="question-card">
+            <h4>${escapeHtml(q.title)}</h4>
+            <p>${escapeHtml(q.help || "Essa pergunta ajuda a entender preferências e organizar melhor a atividade.")}</p>
+            <p class="mini">${top ? `Leitura atual: "${escapeHtml(top[0])}" está liderando com ${top[1]} voto(s).` : "Ainda sem resposta suficiente para leitura."}</p>
+          </div>`;
+      }).join("");
+
+      explain.innerHTML = `
+        <div class="notice">
+          Estratégia: use os resultados para decidir decoração, horário de chegada, responsáveis, prêmios do bolão e chamadas para Instagram.
+        </div>
+        ${insights}
+      `;
+    }
+
+    document.getElementById("exportData").addEventListener("click",()=>{
+      const json = JSON.stringify(data, null, 2);
+      document.getElementById("exportBox").textContent = json;
+      const blob = new Blob([json], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "crj-copa-pesquisa-base.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Base exportada.");
+    });
+
+    document.getElementById("importDataBtn").addEventListener("click",()=>document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change",(ev)=>{
+      const file = ev.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const imported = JSON.parse(reader.result);
+          if(!imported.questions || !imported.games) throw new Error("Base inválida");
+          data = imported;
+          save();
+          toast("Base importada.");
+        }catch(e){
+          toast("Arquivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    window.addEventListener("storage",(ev)=>{
+      if(ev.key === KEY){
+        data = load();
+        renderAll();
+      }
+    });
+
+    function renderAll(){
+      applyTheme();
+      renderSurvey();
+      renderResults();
+      renderQuestions();
+      renderGames();
+      renderExplain();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
