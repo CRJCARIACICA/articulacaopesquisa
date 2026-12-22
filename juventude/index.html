@@ -69,7 +69,12 @@ const pct=(n,total=rows.length)=>total?(100*n/total).toLocaleString('pt-BR',{max
 function group(k,list=rows){let m=new Map;for(let x of list)m.set(x[k],(m.get(x[k])||0)+1);return [...m].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0]),'pt'))}
 function setF(k,v){F[k]=F[k]==v?'':v;if(k=='r'){F.b='';regional=true}if(k=='b'&&v)regional=false;if(k=='b'&&v&&F.r&&region(v)!=F.r)F.r='';draw()}
 function clearAll(){regional=tab==2;F={};$('q').value='';draw()}
-function choices(k,v='',form=false){return `<select aria-label="${fields[k]}" ${form?`required name="${k}"`:`onchange="setF('${k}',this.value)"`}><option value="">${form?'Selecione':({r:'Todas as regiões',b:'Bairros e zona rural',f:'Todas as idades',t:'Todos os temas',g:'Todos os gêneros'}[k]||fields[k])}</option>`+opt[k].filter(x=>form||k!='b'||!F.r||region(x)==F.r).map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('')+'</select>'}
+function choices(k,v='',form=false){const available=opt[k].filter(x=>form||k!='b'||!F.r||region(x)==F.r)
+const options=items=>items.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')
+const block=(label,items)=>items.length?`<optgroup label="${label}">${options(items)}</optgroup>`:''
+const rural=x=>x.startsWith('Zona rural')
+const list=k==='b'?block('Zonas rurais',available.filter(rural))+block('Bairros',available.filter(x=>!rural(x))):options(available)
+return `<select aria-label="${fields[k]}" ${form?`required name="${k}"`:`onchange="setF('${k}',this.value)"`}><option value="">${form?'Selecione':({r:'Todas as regiões',b:'Bairros e zonas rurais',f:'Todas as idades',t:'Todos os temas',g:'Todos os gêneros'}[k]||fields[k])}</option>`+list+'</select>'}
 function go(i){if(i==2)regional=!F.b;tab=i;draw();$('tabs').children[i].scrollIntoView({block:'nearest',inline:'nearest'})}
 function draw(){
 page=0
@@ -78,7 +83,7 @@ rows=data.filter(x=>Object.keys(F).every(k=>!F[k]||x[k]==F[k])&&terms.every(t=>n
 $('tabs').innerHTML=['Visão geral','Perfil dos jovens','Territórios','Propostas','Participação digital','Respostas'].map((x,i)=>`<button class="${tab==i?'active':''}" onclick="go(${i})">${ic(i)}${x}</button>`).join('')
 $('filters').innerHTML=['r',...Object.keys(fields).filter(k=>k!='r')].filter((k,i)=>i<5||more||F[k]).map(k=>choices(k,F[k])).join('')+`<button onclick="more=!more;draw()">☷ ${more?'Menos':'Mais'} filtros</button><button onclick="clearAll()">↺ Limpar</button>`
 let digital=rows.filter(x=>x.c!='Presencial').length
-$('view').innerHTML=scope()+`<div class=stats>${[[1,rows.length,'Jovens ouvidos',0],[10,regional||F.r||F.b?.startsWith('Zona rural')?group('b').length:group('b').filter(([b])=>!b.startsWith('Zona rural')).length,regional||F.r||F.b?.startsWith('Zona rural')?'Localidades representadas':'Bairros representados',1],[3,group('p').length,'Propostas distintas',4],[4,pct(digital),'Participação digital',3]].map(([i,n,l,c])=>`<div class="stat flex" style="--c:${colors[c]};--bg:${colors[c]}16"><span>${ic(i)}</span><div><strong>${n}</strong><p>${l}</p></div></div>`).join('')}</div>`+
+$('view').innerHTML=scope()+`<div class=stats>${[[1,rows.length,'Jovens ouvidos',0],[10,group('b').length,'Bairros e zonas rurais',1],[3,group('p').length,'Propostas distintas',4],[4,pct(digital),'Participação digital',3]].map(([i,n,l,c])=>`<div class="stat flex" style="--c:${colors[c]};--bg:${colors[c]}16"><span>${ic(i)}</span><div><strong>${n}</strong><p>${l}</p></div></div>`).join('')}</div>`+
 (!rows.length?'<div class=card>Nenhuma resposta encontrada. <button onclick="clearAll()">Limpar filtros</button></div>': [overview,profile,territory,proposals,online,records][tab]())
 $('csv').disabled=!rows.length
 if($('map'))mapEvents()
@@ -101,15 +106,16 @@ let places=opt.b.filter(b=>region(b)==F.r)
 return `<section class=scope><div class="flex between"><b>${F.r} · ${places.length} ${places.length==1?'localidade':'localidades'}</b><button onclick="setF('r','')">Limpar região ×</button></div><div class=places>${places.map(b=>`<button class="${F.b==b?'chosen':''}" onclick="setF('b','${b}')">${b}</button>`).join('')}</div></section>`
 }
 function mapCard(){
-let key=regional?'r':'b',counts=new Map(group(key)),full=regional||F.r=='Região 13'||F.r=='Região 14'||F.b?.startsWith('Zona rural')
+let key=regional?'r':'b',counts=new Map(group(key)),full=true
 let limits=regional?[0,10,25,40,60]:[0,2,5,9,15]
 let paths=geo.map(([b,r,d],i)=>{
-if(!full&&i>=101)return ''
+
 let name=regional?region(b):b,n=counts.get(name)||0,bin=limits.findIndex(v=>n<=v)
 return `<path data-i="${i}" data-n="${n}" class="${F[key]==name?'sel':''}" fill="${palette[bin<0?5:bin]}" d="${d}" style="${regional?'stroke-width:.55;':''}" ><title>${name} • ${n}</title></path>`
 }).join('')
 let badges=regional?centers.map(([x,y],i)=>`<g transform="translate(${(x-805)*.932} ${(y-47)*.83})" ><circle style="cursor:pointer" data-i="${geo.findIndex(v=>+v[1]==i+1)}" data-n="${counts.get(opt.r[i])||0}" r="21" fill="#053561" stroke="white" stroke-width="2"/><text pointer-events="none" y="7" text-anchor="middle" fill="white" font-size="22" font-weight="bold">${i+1}</text></g>`).join(''):''
-return card('Participação por '+(regional?'região':'bairro'),2,regional?'Selecione uma das 14 regiões para reunir as respostas das suas localidades.':'Selecione um bairro para atualizar o painel.',`<div class=modes><button class="${regional?'':'chosen'}" onclick="regional=false;draw()">Bairros</button><button class="${regional?'chosen':''}" onclick="regional=true;draw()">Regiões</button></div><div class=mapbox><svg id=map data-full="${+!!full}">${paths}${badges}</svg><div class=hint id=hint>${F[key]||''}</div><div class=controls><button onclick="magnify(1.45)" aria-label="Ampliar">+</button><button onclick="magnify(.69)" aria-label="Reduzir">−</button><button onclick="magnify(0)" aria-label="Restaurar">⟲</button></div><div class="legend ${full?'horizontal':''}"><b>Respostas</b>${(regional?['0','1–10','11–25','26–40','41–60','61+']:['0','1–2','3–5','6–9','10–15','16+']).map((v,i)=>`<div><i style="background:${palette[i]}"></i>${v}</div>`).join('')}</div></div><button class=link onclick="${F[key]?`setF('${key}','')`:tab==2?"go(0)":"go(2)"}">${F[key]?'Remover filtro':tab==2?'Voltar à visão geral':'Comparar territórios'} →</button>`)
+if(!regional)badges=[[-325,244,14],[-57,300,13]].map(([x,y,r])=>`<g transform="translate(${x} ${y})" pointer-events="none"><rect x="-84" y="-33" width="168" height="70" rx="12" fill="#053561" fill-opacity=".91"/><text text-anchor="middle" font-size="25" fill="white"><tspan x="0" y="-5">Zona rural</tspan><tspan x="0" y="24" font-weight="bold">Região ${r}</tspan></text></g>`).join('')
+return card('Participação por '+(regional?'região':'bairro e zona rural'),2,regional?'Selecione uma das 14 regiões para reunir as respostas das suas localidades.':'Selecione um bairro ou uma das duas zonas rurais.',`<div class=modes><button class="${regional?'':'chosen'}" onclick="regional=false;draw()">Bairros e zonas rurais</button><button class="${regional?'chosen':''}" onclick="regional=true;draw()">Regiões</button></div><div class=mapbox><svg id=map data-full="${+!!full}">${paths}${badges}</svg><div class=hint id=hint>${F[key]||''}</div><div class=controls><button onclick="if(zoom===1&&!regional&&!F.b?.startsWith('Zona rural'))cx=215;magnify(1.45)" aria-label="Ampliar">+</button><button onclick="magnify(.69)" aria-label="Reduzir">−</button><button onclick="magnify(0)" aria-label="Restaurar">⟲</button></div><div class="legend ${full?'horizontal':''}"><b>Respostas</b>${(regional?['0','1–10','11–25','26–40','41–60','61+']:['0','1–2','3–5','6–9','10–15','16+']).map((v,i)=>`<div><i style="background:${palette[i]}"></i>${v}</div>`).join('')}</div></div><button class=link onclick="${F[key]?`setF('${key}','')`:tab==2?"go(0)":"go(2)"}">${F[key]?'Remover filtro':tab==2?'Voltar à visão geral':'Comparar territórios'} →</button>`)
 }
 let cx,cy
 function magnify(f){
@@ -122,6 +128,7 @@ m.classList.toggle('zoomed',zoom>1);m.setAttribute('viewBox',`${cx-w/(2*zoom)} $
 function mapEvents(){
 let m=$('map'),drag,skip=false
 magnify(0)
+if(!regional&&F.b&&!F.b.startsWith('Zona rural')){cx=240;cy=365;magnify(1.1)}
 m.onpointerdown=e=>{skip=false;drag=[e.clientX,e.clientY,cx,cy]}
 m.onpointerup=m.onpointercancel=m.onpointerleave=()=>{drag=null;$('hint').textContent=(regional?F.r:F.b)||''}
 m.onpointermove=e=>{
@@ -149,7 +156,7 @@ function turn(d){page+=d;$('table').innerHTML=table()}
 const labels={id:'Código',age:'Idade',...fields,p:'Proposta',note:'Comentário'}
 function show(title,body){let m=$('modal');m.innerHTML=`<div class="flex between"><h2>${title}</h2><button aria-label="Fechar" style="font-size:1.6rem" onclick="$('modal').close()">×</button></div>${body}`;m.showModal();m.scrollTop=0}
 function detail(id){let x=data.find(x=>x.id==id);show('Questionário simulado • '+id,Object.entries(labels).map(([k,l])=>`<p style="overflow-wrap:anywhere"><b>${l}</b> · ${esc(x[k])}</p>`).join(''))}
-function about(){show('Sobre a demonstração',`<p>Esta é uma simulação independente para discutir o Plano Municipal de Juventude. Os 500 perfis de 15 a 29 anos são fictícios, assim como os comentários. A distribuição foi criada para mostrar diferenças entre bairros e idades. Não representa a população nem define o orçamento.</p><p>Cada pessoa seleciona um tema e uma proposta. O ranking conta um voto por resposta. A participação digital soma celular e computador e divide pelo total filtrado. As barras comparam volumes com o maior valor de cada gráfico.</p><p>O agrupamento segue o <a href="https://observa.cariacica.es.gov.br/Arquivo/2020" target="_blank">mapa municipal de novembro de 2023</a>. São 101 bairros e duas áreas rurais com limites aproximados, distribuídos em 14 regiões. O indicador de bairros exclui a zona rural. As cores contam respostas, sem ajuste pela população.</p><p>A busca combina palavras e aceita termos como “busão” ou “emprego”. Os filtros se aplicam a todas as abas. O CSV inclui apenas as linhas selecionadas, inclusive comentários de teste.</p><p>Os testes ficam apenas nesta aba até recarregar a página. Use dados fictícios.</p><button class="action primary" onclick="location.reload()">Restaurar os 500 registros</button>`)}
+function about(){show('Sobre a demonstração',`<p>Esta é uma simulação independente para discutir o Plano Municipal de Juventude. Os 500 perfis de 15 a 29 anos são fictícios, assim como os comentários. A distribuição foi criada para mostrar diferenças entre bairros e idades. Não representa a população nem define o orçamento.</p><p>Cada pessoa seleciona um tema e uma proposta. O ranking conta um voto por resposta. A participação digital soma celular e computador e divide pelo total filtrado. As barras comparam volumes com o maior valor de cada gráfico.</p><p>O agrupamento segue o <a href="https://observa.cariacica.es.gov.br/Arquivo/2020" target="_blank">mapa municipal de novembro de 2023</a>. São 101 bairros e duas áreas rurais com limites aproximados, distribuídos em 14 regiões. O indicador de localidades soma bairros e zonas rurais com respostas no recorte. As cores contam respostas, sem ajuste pela população.</p><p>A busca combina palavras e aceita termos como “busão” ou “emprego”. Os filtros se aplicam a todas as abas. O CSV inclui apenas as linhas selecionadas, inclusive comentários de teste.</p><p>Os testes ficam apenas nesta aba até recarregar a página. Use dados fictícios.</p><button class="action primary" onclick="location.reload()">Restaurar os 500 registros</button>`)}
 function downloadCSV(){
 let enc=v=>'"'+String(v).replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"'
 let s=[['Base',...Object.values(labels)],...rows.map(x=>['SIMULAÇÃO',...Object.keys(labels).map(k=>x[k])])].map(r=>r.map(enc).join(';')).join('\r\n')
